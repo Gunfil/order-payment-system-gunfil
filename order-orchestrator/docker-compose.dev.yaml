@@ -15,5 +15,7 @@ services:
       dockerfile: payment-stub/Dockerfile
     environment:
       SERVER_PORT: 8081
+      STUB_PAYMENT_EXCEPTION_ENABLED: true
+      STUB_WAREHOUSE_EXCEPTION_ENABLED: true
     ports:
       - "8081:8081"

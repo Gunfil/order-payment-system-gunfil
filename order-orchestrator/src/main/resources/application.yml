@@ -25,3 +25,14 @@ springdoc:
 
 payment:
   stub-url: ${PAYMENT_STUB_URL:http://localhost:8081}
+  read-timeout: ${PAYMENT_STUB_READ_TIMEOUT:PT30S}
+  connect-timeout: ${PAYMENT_STUB_CONNECT_TIMEOUT:PT30S}
+  thread-pool-size: ${PAYMENT_STUB_THREAD_POOL_SIZE:10}
+
+task-processor:
+  thread-pool-size: ${TASK_DISPATCHER_THREAD_POOL_SIZE:10}
+  max-attempts: ${TASK_PROCESSOR_MAX_ATTEMPTS:10}
+  poller:
+    batch-size: ${TASK_PROCESSOR_POLLER_BATCH_SIZE:10}
+    processing-time-offset: ${TASK_PROCESSOR_OFFSET:PT30S}
+    periodicity: ${TASK_PROCESSOR_POLLER_PERIODICITY:5000}
