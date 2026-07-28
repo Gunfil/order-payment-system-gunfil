@@ -10,6 +10,7 @@ CREATE TABLE IF NOT EXISTS orders
     authorized_amount   NUMERIC,
     captured_amount     NUMERIC,
     payment_status      VARCHAR(32) NOT NULL,
-    failure_reason      VARCHAR(128),
-    created_at          TIMESTAMPTZ NOT NULL
+    failure_reason      TEXT,
+    created_at          TIMESTAMPTZ NOT NULL,
+    updated_at          TIMESTAMPTZ
 );

@@ -16,7 +16,7 @@ class TaskPoller {
   private final TaskRepository taskRepository;
   private final TransactionTemplate transactionTemplate;
   private final TaskPollerProperties properties;
-  private final TaskDispatcher taskDispatcher;
+  private final TaskProcessor processor;
 
   @Scheduled(fixedDelayString = "${task-processor.poller.periodicity}")
   public void poll() {
@@ -30,18 +30,17 @@ class TaskPoller {
     log.info("Выбраны задачи: count={}, ids={}", tasks.size(), taskIds);
 
     for (TaskEntity task : tasks) {
-      taskDispatcher.handle(task);
+      processor.handle(task);
     }
   }
 
   private List<TaskEntity> pickTasks() {
     return transactionTemplate.execute(status -> {
       List<TaskEntity> tasks = taskRepository.pickTasks(properties.getBatchSize());
-      OffsetDateTime nextProcessingTime = OffsetDateTime.now().plus(properties.getProcessingTimeOffset());
+      long lockDuration = properties.getLockDuration().toSeconds();
       for (TaskEntity task : tasks) {
-        task.pick(nextProcessingTime);
+        taskRepository.lock(task.getId(), lockDuration);
       }
-      taskRepository.saveAll(tasks);
 
       return tasks;
     });

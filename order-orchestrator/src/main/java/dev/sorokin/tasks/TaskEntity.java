@@ -8,9 +8,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.PrePersist;
-import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
-import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.util.UUID;
 import lombok.AllArgsConstructor;
@@ -42,6 +40,16 @@ class TaskEntity {
   @Column(name = "next_attempt_at")
   private OffsetDateTime nextAttemptAt;
 
+  @Column(name = "locked_until")
+  private OffsetDateTime lockedUntil;
+
+  @Column(name = "step")
+  @Enumerated(EnumType.STRING)
+  private Step step;
+
+  @Column(name = "message")
+  private String message;
+
   @Column(name = "created_at", nullable = false)
   private OffsetDateTime createdAt;
 
@@ -53,11 +61,6 @@ class TaskEntity {
     this.createdAt = OffsetDateTime.now();
   }
 
-  @PreUpdate
-  public void onUpdate() {
-    this.updatedAt = OffsetDateTime.now();
-  }
-
   Long getId() {
     return id;
   }
@@ -66,29 +69,11 @@ class TaskEntity {
     return orderId;
   }
 
+  Step getStep() {
+    return step;
+  }
+
   int getAttempts() {
     return attempts;
-  }
-
-  void pick(OffsetDateTime nextProcessingTime) {
-    nextAttemptAt = nextProcessingTime;
-    attempts++;
-    status = TaskStatus.IN_PROGRESS;
-  }
-
-  void complete() {
-    status = TaskStatus.SUCCEEDED;
-    nextAttemptAt = null;
-  }
-
-  void retry() {
-    status = TaskStatus.FAILED_RETRYABLE;
-    long delay = (long) Math.pow(2, attempts);
-    nextAttemptAt = OffsetDateTime.now().plus(Duration.ofSeconds(delay));
-  }
-
-  void failed() {
-    status = TaskStatus.FAILED_NON_RETRYABLE;
-    nextAttemptAt = null;
   }
 }

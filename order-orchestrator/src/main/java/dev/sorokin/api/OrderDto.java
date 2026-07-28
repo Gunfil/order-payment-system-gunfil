@@ -11,9 +11,10 @@ public record OrderDto(
         UUID id,
         String address,
         BigDecimal clientEstimate,
+        BigDecimal authorizedAmount,
         BigDecimal finalAmount,
         BigDecimal capturedAmount,
-        PaymentStatus orderStatus,
+        PaymentStatus paymentStatus,
         @JsonInclude(JsonInclude.Include.NON_NULL)
         String failureReason
 ) { }

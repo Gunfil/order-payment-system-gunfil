@@ -14,6 +14,7 @@ public class TaskCreator {
     TaskEntity task = TaskEntity.builder()
         .orderId(orderId)
         .status(TaskStatus.NEW)
+        .step(Step.AUTH)
         .build();
     TaskEntity savedTask = taskRepository.save(task);
 

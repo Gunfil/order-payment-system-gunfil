@@ -9,21 +9,21 @@ import org.springframework.context.annotation.Configuration;
 class TaskPollerProperties {
 
   private int batchSize;
-  private Duration processingTimeOffset;
+  private Duration lockDuration;
 
   int getBatchSize() {
     return batchSize;
   }
 
-  Duration getProcessingTimeOffset() {
-    return processingTimeOffset;
+  Duration getLockDuration() {
+    return lockDuration;
   }
 
   void setBatchSize(int batchSize) {
     this.batchSize = batchSize;
   }
 
-  void setProcessingTimeOffset(Duration processingTimeOffset) {
-    this.processingTimeOffset = processingTimeOffset;
+  void setLockDuration(Duration lockDuration) {
+    this.lockDuration = lockDuration;
   }
 }

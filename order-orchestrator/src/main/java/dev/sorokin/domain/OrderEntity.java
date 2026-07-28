@@ -1,16 +1,27 @@
 package dev.sorokin.domain;
 
-import jakarta.persistence.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.PreUpdate;
+import jakarta.persistence.Table;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
-import lombok.*;
-
 import java.util.UUID;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 @Entity
 @Table(name = "orders")
 @Getter
-@Setter
 @Builder(toBuilder = true)
 @NoArgsConstructor
 @AllArgsConstructor
@@ -30,6 +41,7 @@ public class OrderEntity {
     @Column(name = "client_estimate", nullable = false)
     private BigDecimal clientEstimate;
 
+    @Setter
     @Column(name = "final_amount")
     private BigDecimal finalAmount;
 
@@ -49,14 +61,27 @@ public class OrderEntity {
     @Column(name = "created_at", updatable = false)
     private OffsetDateTime createdAt;
 
+    @Column(name = "updated_at")
+    private OffsetDateTime updatedAt;
+
     @PrePersist
     public void onCreate() {
         this.createdAt = OffsetDateTime.now();
     }
 
+    @PreUpdate
+    public void onUpdate() {
+        this.updatedAt = OffsetDateTime.now();
+    }
+
     public void nonAuthorized(String reason) {
         paymentStatus = PaymentStatus.AUTHORIZATION_FAILED;
         failureReason = reason;
+    }
+
+    public void authorized(BigDecimal amount) {
+        paymentStatus = PaymentStatus.AUTHORIZED;
+        authorizedAmount = amount;
     }
 
     public void repricingFailed(String reason) {
@@ -67,6 +92,11 @@ public class OrderEntity {
     public void captureFailed(String reason) {
         paymentStatus = PaymentStatus.CAPTURE_FAILED;
         failureReason = reason;
+    }
+
+    public void paid(BigDecimal amount) {
+        paymentStatus = PaymentStatus.SUCCEED_PAID;
+        capturedAmount = amount;
     }
 
 }

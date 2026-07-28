@@ -1,19 +1,19 @@
 package dev.sorokin.api;
 
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 import java.math.BigDecimal;
 
 public record OrderCreateRequestDto(
+        @NotNull
         String address,
+
+        @NotNull
         Long customerId,
+
+        @NotNull
+        @Positive
         BigDecimal amount
 ) {
 
-  public OrderCreateRequestDto {
-    if (customerId == null) {
-      throw new IllegalArgumentException("Не заполнен customerId");
-    }
-    if (amount == null) {
-      throw new IllegalArgumentException("Не заполнен amount");
-    }
-  }
 }

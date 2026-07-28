@@ -1,4 +1,4 @@
-package dev.sorokin.infrastructure;
+package dev.sorokin.infrastructure.payment;
 
 import java.net.http.HttpClient;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -11,28 +11,28 @@ import org.springframework.web.client.support.RestClientAdapter;
 import org.springframework.web.service.invoker.HttpServiceProxyFactory;
 
 @Configuration
-@EnableConfigurationProperties(StubClientProperties.class)
-public class StubHttpClientConfig {
+@EnableConfigurationProperties(PaymentGatewayClientProperties.class)
+class PaymentGatewayClientConfig {
 
   @Bean
-  public StubHttpClient stubHttpClient(
+  public PaymentGatewayClient paymentClient(
       RestClient.Builder builder,
-      StubClientProperties props,
-      ClientHttpRequestFactory jdkRequestFactory
+      PaymentGatewayClientProperties props,
+      ClientHttpRequestFactory paymentJdkRequestFactory
   ) {
     RestClient restClient = builder
-        .baseUrl(props.getStubUrl())
-        .requestFactory(jdkRequestFactory)
+        .baseUrl(props.getBaseUrl())
+        .requestFactory(paymentJdkRequestFactory)
         .build();
 
     return HttpServiceProxyFactory
         .builderFor(RestClientAdapter.create(restClient))
         .build()
-        .createClient(StubHttpClient.class);
+        .createClient(PaymentGatewayClient.class);
   }
 
   @Bean
-  public ClientHttpRequestFactory jdkRequestFactory(StubClientProperties properties) {
+  public ClientHttpRequestFactory paymentJdkRequestFactory(PaymentGatewayClientProperties properties) {
     HttpClient httpClient = HttpClient.newBuilder()
         .connectTimeout(properties.getConnectTimeout())
         .build();
@@ -42,4 +42,5 @@ public class StubHttpClientConfig {
 
     return requestFactory;
   }
+
 }

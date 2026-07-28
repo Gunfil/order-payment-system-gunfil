@@ -7,7 +7,7 @@ import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.support.TransactionTemplate;
+import org.springframework.transaction.annotation.Transactional;
 
 @Slf4j
 @Service
@@ -16,8 +16,8 @@ public class OrderService {
 
     private final OrderJpaRepository orderRepository;
     private final TaskCreator taskCreator;
-    private final TransactionTemplate transactionTemplate;
 
+    @Transactional
     public OrderEntity createOrder(
             OrderCreateRequestDto requestDto
     ) {
@@ -28,14 +28,12 @@ public class OrderService {
             .paymentStatus(PaymentStatus.NEW)
             .build();
 
-        return transactionTemplate.execute(status -> {
-            var createdOrder = orderRepository.save(order);
-            long taskId = taskCreator.create(createdOrder.getId());
-            log.info("Заказ и задача созданы: orderId={}, taskId={}",
-                createdOrder.getId(), taskId);
+        var createdOrder = orderRepository.save(order);
+        long taskId = taskCreator.create(createdOrder.getId());
+        log.info("Заказ и задача созданы: orderId={}, taskId={}",
+            createdOrder.getId(), taskId);
 
-            return createdOrder;
-        });
+        return createdOrder;
     }
 
     public Optional<OrderEntity> findOrder(UUID id) {

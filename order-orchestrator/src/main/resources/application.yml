@@ -24,15 +24,19 @@ springdoc:
     path: /swagger-ui
 
 payment:
-  stub-url: ${PAYMENT_STUB_URL:http://localhost:8081}
-  read-timeout: ${PAYMENT_STUB_READ_TIMEOUT:PT30S}
-  connect-timeout: ${PAYMENT_STUB_CONNECT_TIMEOUT:PT30S}
-  thread-pool-size: ${PAYMENT_STUB_THREAD_POOL_SIZE:10}
+  base-url: ${PAYMENT_CLIENT_BASE_URL:http://localhost:8081}
+  read-timeout: ${PAYMENT_CLIENT_READ_TIMEOUT:PT10S}
+  connect-timeout: ${PAYMENT_CLIENT_CONNECT_TIMEOUT:PT10S}
+
+warehouse:
+  base-url: ${WAREHOUSE_CLIENT_BASE_URL:http://localhost:8081}
+  read-timeout: ${WAREHOUSE_CLIENT_READ_TIMEOUT:PT10S}
+  connect-timeout: ${WAREHOUSE_CLIENT_CONNECT_TIMEOUT:PT10S}
 
 task-processor:
-  thread-pool-size: ${TASK_DISPATCHER_THREAD_POOL_SIZE:10}
+  thread-pool-size: ${TASK_PROCESSOR_THREAD_POOL_SIZE:10}
   max-attempts: ${TASK_PROCESSOR_MAX_ATTEMPTS:10}
   poller:
     batch-size: ${TASK_PROCESSOR_POLLER_BATCH_SIZE:10}
-    processing-time-offset: ${TASK_PROCESSOR_OFFSET:PT30S}
+    lock-duration: ${TASK_PROCESSOR_LOCK_DURATION:PT1M}
     periodicity: ${TASK_PROCESSOR_POLLER_PERIODICITY:5000}
