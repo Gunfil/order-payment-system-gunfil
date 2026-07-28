@@ -15,6 +15,8 @@ services:
       dockerfile: payment-stub/Dockerfile
     environment:
       SERVER_PORT: 8081
+      STUB_PAYMENT_EXCEPTION_ENABLED: true
+      STUB_WAREHOUSE_EXCEPTION_ENABLED: true
     ports:
       - "8081:8081"
 
@@ -28,7 +30,17 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/orders
       SPRING_DATASOURCE_USERNAME: user
       SPRING_DATASOURCE_PASSWORD: pass
-      PAYMENT_STUB_URL: http://payment-stub:8081
+      PAYMENT_CLIENT_BASE_URL: http://payment-stub:8081
+      PAYMENT_CLIENT_READ_TIMEOUT: PT10S
+      PAYMENT_CLIENT_CONNECT_TIMEOUT: PT10S
+      WAREHOUSE_CLIENT_BASE_URL: http://payment-stub:8081
+      WAREHOUSE_CLIENT_READ_TIMEOUT: PT10S
+      WAREHOUSE_CLIENT_CONNECT_TIMEOUT: PT10S
+      TASK_PROCESSOR_THREAD_POOL_SIZE: 10
+      TASK_PROCESSOR_MAX_ATTEMPTS: 10
+      TASK_PROCESSOR_POLLER_BATCH_SIZE: 10
+      TASK_PROCESSOR_LOCK_DURATION: PT1M
+      TASK_PROCESSOR_POLLER_PERIODICITY: 5000
     ports:
       - "8080:8080"
     depends_on:

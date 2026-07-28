@@ -1,12 +1,13 @@
 package dev.sorokin.domain;
 
 import dev.sorokin.api.OrderCreateRequestDto;
+import dev.sorokin.tasks.TaskCreator;
+import java.util.Optional;
+import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
-
-import java.util.Optional;
-import java.util.UUID;
+import org.springframework.transaction.annotation.Transactional;
 
 @Slf4j
 @Service
@@ -14,17 +15,25 @@ import java.util.UUID;
 public class OrderService {
 
     private final OrderJpaRepository orderRepository;
+    private final TaskCreator taskCreator;
 
+    @Transactional
     public OrderEntity createOrder(
             OrderCreateRequestDto requestDto
     ) {
-        var entity = OrderEntity.builder()
-                .address(requestDto.address())
-                .build();
+        var order = OrderEntity.builder()
+            .address(requestDto.address())
+            .customerId(requestDto.customerId())
+            .clientEstimate(requestDto.amount())
+            .paymentStatus(PaymentStatus.NEW)
+            .build();
 
-        // todo асинхронная обработка заказа (создать таску)
+        var createdOrder = orderRepository.save(order);
+        long taskId = taskCreator.create(createdOrder.getId());
+        log.info("Заказ и задача созданы: orderId={}, taskId={}",
+            createdOrder.getId(), taskId);
 
-        return orderRepository.save(entity);
+        return createdOrder;
     }
 
     public Optional<OrderEntity> findOrder(UUID id) {
